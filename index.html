@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Question Checker Challenge</title>
+<style>
+:root{--navy:#123f82;--green:#2f9e44;--yellow:#e0a800;--red:#d93b32;--ink:#20242b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",Arial,sans-serif;background:#f4f8fc;color:var(--ink)}
+.app{width:min(960px,96vw);margin:20px auto;background:#fff;border:3px solid var(--navy);border-radius:26px;overflow:hidden;box-shadow:0 12px 34px #16365d22}
+header{text-align:center;padding:22px 18px 12px}
+h1{margin:0;color:var(--navy);font-size:clamp(2rem,5vw,3.6rem)}
+header p{margin:10px auto 0;max-width:700px;color:#475467;font-size:1.05rem}
+.status{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:14px 22px 18px;border-bottom:1px solid #d8e3ef}
+.progress-label{display:flex;justify-content:space-between;font-weight:800;color:#344054;font-size:.92rem;margin-bottom:6px}
+.bar{height:14px;background:#e7edf4;border-radius:999px;overflow:hidden}.bar>div{height:100%;width:0;background:#2766ad;transition:width .3s}
+.stars{background:#fff7d6;border:2px solid #efd36a;border-radius:14px;padding:8px 12px;font-weight:900;white-space:nowrap}
+.sound{min-width:48px;min-height:44px;border:2px solid #cad8e7;border-radius:13px;background:#fff;font-size:1.15rem;cursor:pointer}
+main{padding:26px 22px 30px}
+.card{background:#f8fbff;border:2px solid #d6e5f5;border-radius:23px;padding:24px;text-align:center}
+.small{font-weight:900;color:#667085;text-transform:uppercase;letter-spacing:.06em}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.levelBtn{min-height:140px;border:3px solid #b9cfe8;border-radius:20px;background:#fff;cursor:pointer;padding:18px;font:inherit;font-size:1.05rem;color:#344054;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;transition:.12s;line-height:1.35}
+.levelBtn:hover{transform:translateY(-2px);border-color:var(--navy)}
+.levelBtn b{font-size:1.6rem;color:var(--navy)}
+.levelBtn.rec{border-color:#ecc84b;background:#fffbea}
+.reviewBanner{background:#fff7d6;border:2px solid #efd36a;border-radius:16px;padding:10px 16px;margin-bottom:14px;font-weight:800;color:#7e6000;display:none}
+.reviewBanner.show{display:block}
+.question{min-height:110px;display:flex;align-items:center;justify-content:center;padding:12px;font-size:clamp(1.5rem,3.5vw,2.3rem);line-height:1.25;font-weight:900;color:#17365d}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.choice{min-height:108px;border:3px solid;border-radius:20px;font:900 clamp(1.15rem,2.5vw,1.5rem) inherit;cursor:pointer;transition:.12s;padding:14px}
+.choice:hover{transform:translateY(-2px)}.choice:focus-visible,.next:focus-visible,.restart:focus-visible,.sound:focus-visible,.levelBtn:focus-visible{outline:4px solid #9fc5f3;outline-offset:2px}
+.choice.green{background:#eaf8ed;border-color:#78c885;color:#176b2b}.choice.yellow{background:#fff6cc;border-color:#ecc84b;color:#7e6000}.choice.red{background:#fdeceb;border-color:#e88c86;color:#9d241e}
+.dot{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 8px}.green .dot{background:var(--green)}.yellow .dot{background:#f2c328}.red .dot{background:var(--red)}
+.feedback{margin-top:18px;min-height:92px;padding:16px;border:2px dashed #d4dce6;border-radius:18px;display:flex;flex-direction:column;justify-content:center;gap:5px;line-height:1.4;background:#fff}
+.feedback strong{font-size:1.3rem}.feedback.good{background:#effaf1;border-color:#7dc98b}.feedback.try{background:#fff7f0;border-color:#efb386}.feedback.over{background:#eef4fc;border-color:#8fb2e0}
+.instead{display:block;margin:6px auto 0;padding:8px 14px;background:#fff;border:1px solid #b7dfc0;border-radius:12px;font-weight:700;color:#176b2b}
+.nextrow{text-align:center;margin-top:18px}.next,.restart{min-height:50px;border:0;border-radius:16px;background:var(--navy);color:#fff;padding:12px 24px;font:900 1.05rem inherit;cursor:pointer;margin:4px}
+.restart.alt{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}.legend div{border:1px solid #d8e3ef;border-radius:15px;padding:12px;line-height:1.35;font-size:.9rem}.legend b{display:block}
+.finish{display:none;text-align:center;padding:30px 12px}.finish.show{display:block}.trophy{font-size:5rem}.finish h2{color:var(--navy);font-size:clamp(2rem,5vw,3rem);margin:10px 0}.finalstars{font-size:2rem;font-weight:900;color:#b57f00;margin:14px 0 18px}
+.breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:560px;margin:0 auto 18px}
+.breakdown div{border-radius:14px;padding:10px;font-weight:900;font-size:1.15rem;border:2px solid}
+.breakdown .g{background:#eaf8ed;border-color:#78c885;color:#176b2b}.breakdown .y{background:#fff6cc;border-color:#ecc84b;color:#7e6000}.breakdown .r{background:#fdeceb;border-color:#e88c86;color:#9d241e}
+.breakdown span{display:block;font-size:.78rem;font-weight:800;opacity:.85}
+.insight{background:#eef4fc;border:2px solid #8fb2e0;border-radius:16px;padding:14px 18px;text-align:left;margin:0 auto 22px;max-width:560px;line-height:1.5;display:none}
+.insight.show{display:block}
+.insight b{color:var(--navy)}
+.clin{max-width:640px;margin:26px auto 0;text-align:left}
+.clin summary{cursor:pointer;color:#667085;font-weight:800;font-size:.9rem;text-align:center}
+.clin textarea{width:100%;min-height:260px;margin-top:10px;padding:12px;border:2px solid #d6e5f5;border-radius:12px;font:.86rem/1.45 Consolas,Menlo,monospace;resize:vertical;color:#344054}
+.copy{margin-top:8px;min-height:40px;border:2px solid #cad8e7;border-radius:12px;background:#fff;padding:8px 16px;font:800 .9rem inherit;cursor:pointer;color:var(--navy)}
+.locked{opacity:.55}.correct{opacity:1!important;box-shadow:0 0 0 5px #2f9e4428}
+.wrong{animation:shake .3s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999}
+.note{text-align:center;color:#667085;font-size:.85rem;margin-top:14px}
+@media(max-width:650px){.app{width:100%;margin:0;border:0;border-radius:0;min-height:100vh}.status{grid-template-columns:1fr auto}.progressWrap{grid-column:1/-1}.choices,.levels{grid-template-columns:1fr}.choice{min-height:74px}.dot{display:inline-block;margin:0 10px -7px 0;width:28px;height:28px}.legend{grid-template-columns:1fr}main{padding:18px 14px}.card{padding:18px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="app" id="app">
+<header>
+<h1>Question Checker Challenge</h1>
+<p>Read each question or comment. Choose whether it is usually <b>GREEN</b>, <b>YELLOW</b>, or <b>RED</b>. Remember: yellow doesn't mean "never" — it means "it depends."</p>
+</header>
+<div class="status">
+<div class="progressWrap">
+<div class="progress-label"><span id="progressText">Choose a level</span><span id="percent"></span></div>
+<div class="bar"><div id="bar"></div></div>
+</div>
+<div class="stars">⭐ <span id="stars">0</span></div>
+<button id="sound" class="sound" type="button" aria-pressed="true" title="Sound on/off">🔊</button>
+</div>
+<main>
+<section id="intro">
+<div class="card">
+<div class="small">Choose a level</div>
+<div class="levels">
+<button class="levelBtn" data-level="1" type="button"><b>Level 1</b>Warm-up — the 30 questions you have practised before</button>
+<button class="levelBtn rec" data-level="2" type="button"><b>Level 2 ⭐</b>Tricky questions — more yellows and reds to check carefully</button>
+</div>
+</div>
+</section>
+<section id="game" style="display:none">
+<div class="card">
+<div id="reviewBanner" class="reviewBanner">🔁 Let's look again at a few that felt tricky.</div>
+<div class="small">What colour is this?</div>
+<div id="question" class="question" aria-live="polite"></div>
+<div class="choices">
+<button class="choice green" data-a="green" type="button"><span class="dot"></span>GREEN</button>
+<button class="choice yellow" data-a="yellow" type="button"><span class="dot"></span>YELLOW</button>
+<button class="choice red" data-a="red" type="button"><span class="dot"></span>RED</button>
+</div>
+<div id="feedback" class="feedback" aria-live="polite"><strong>Choose a colour.</strong><span>Think about whether it is usually comfortable, might be personal, or is usually better kept as a thought.</span></div>
+<div class="nextrow"><button id="next" class="next" type="button" hidden>Next question →</button></div>
+</div>
+<div class="legend">
+<div style="background:#f3fbf4"><b>🟢 GREEN</b>Usually comfortable to ask anyone.</div>
+<div style="background:#fffaf0"><b>🟡 YELLOW</b>Depends on the person and situation. Not "never" — just "think first."</div>
+<div style="background:#fff5f4"><b>🔴 RED</b>Usually better kept as a thought instead. Could hurt or embarrass someone.</div>
+</div>
+<div class="note">Keyboard shortcuts: <b>G</b> = green, <b>Y</b> = yellow, <b>R</b> = red.</div>
+</section>
+<section id="finish" class="finish">
+<div class="trophy">🏆</div>
+<h2>Fantastic Question Checking!</h2>
+<p>You finished all the questions.</p>
+<div class="finalstars">⭐ <span id="finalStars">0</span> stars earned</div>
+<div id="breakdown" class="breakdown"></div>
+<div id="insight" class="insight"></div>
+<button id="restart" class="restart" type="button">Play again</button>
+<button id="changeLevel" class="restart alt" type="button">Choose a level</button>
+<details class="clin">
+<summary>Therapist summary (first-attempt data)</summary>
+<textarea id="clinText" readonly></textarea>
+<button id="copy" class="copy" type="button">Copy summary</button>
+</details>
+</section>
+</main>
+</div>
+<script>
+(()=>{
+// t = text, c = correct colour, msg = shown when correct,
+// over = shown when rated MORE serious than it is, under = shown when rated LESS serious,
+// instead = a kinder alternative shown after a correct RED answer.
+const B={
+// ---------- GREEN ----------
+game:{t:"What game do you like to play?",c:"green",msg:"This is usually a comfortable question that can help you learn what someone enjoys.",over:"This is about someone's interests, not anything private — it's a comfortable question to ask almost anyone."},
+food:{t:"What’s your favourite food?",c:"green",msg:"Favourite foods are usually an easy, friendly topic.",over:"Favourite foods are just a preference, not private information, so this one's fine to ask anyone."},
+drawing:{t:"What are you drawing?",c:"green",msg:"This asks about what the person is doing and can help a conversation continue.",over:"Asking what someone is doing isn't private — it's just showing interest in their activity."},
+weekend:{t:"What did you do on the weekend?",c:"green",msg:"This is usually a friendly conversation starter. The person can choose how much to share.",over:"This is a friendly question, and the person can choose how much to share, so it's comfortable to ask."},
+playing:{t:"What are you playing?",c:"green",msg:"This is usually comfortable and can help you understand what someone is doing.",over:"This is about an activity, not personal information, so it's fine to ask."},
+wantplay:{t:"Do you want to play?",c:"green",msg:"This is a friendly way to invite someone to join an activity.",over:"This is just a friendly invitation, so it's comfortable to ask anyone."},
+animal:{t:"What’s your favourite animal?",c:"green",msg:"Favourite animals are usually an easy and comfortable topic.",over:"A favourite animal is a simple preference, not private information."},
+tv:{t:"What TV show or movie do you like?",c:"green",msg:"Talking about shows and movies people enjoy is usually comfortable.",over:"Talking about shows and movies is a common, comfortable topic."},
+breaktime:{t:"What do you like doing at break time?",c:"green",msg:"This is usually a helpful question for learning about someone’s interests.",over:"This is about someone's interests, which is a comfortable thing to ask about."},
+subject:{t:"What’s your favourite subject at school?",c:"green",msg:"This is usually a comfortable question about someone’s interests at school.",over:"School interests are a comfortable, everyday topic to ask about."},
+okay:{t:"Are you okay?",c:"green",msg:"Checking if someone is okay is kind and caring. It lets them choose whether to tell you more.",over:"This is a caring check-in, not a personal question. Asking “Are you okay?” is a kind thing to do with anyone — they can choose how much to share."},
+join:{t:"Can I play too?",c:"green",msg:"Asking to join in is a friendly, polite thing to do.",over:"Asking to join a game is polite and friendly — it's fine to ask anyone. If they say no, that's okay too."},
+// ---------- YELLOW ----------
+age:{t:"How old are you?",c:"yellow",msg:"Age can be okay to ask in some situations, but some people may think it is personal.",over:"Age isn't usually a big secret — lots of people share it easily. It's mainly something to think twice about with people you don't know well.",under:"Some people feel their age is personal, especially adults or people you've just met. That's why it's yellow — think about who you're asking first."},
+live:{t:"Where do you live?",c:"yellow",msg:"Where someone lives can be private information, so it depends on the person and situation.",over:"This can be fine to share with people you know, like friends or family — it's mainly something to be careful about with strangers.",under:"Where someone lives is private information. It's okay with family and close friends, but not with strangers or people you've just met."},
+siblings:{t:"Do you have any brothers or sisters?",c:"yellow",msg:"Questions about family can be fine for some people but personal for others.",over:"Many people are happy to talk about their family — it depends on the person, not something to avoid completely.",under:"Family can be a tricky topic for some people. It's okay to ask someone you know, and to be okay if they don't want to talk about it."},
+sad:{t:"Why are you sad?",c:"yellow",msg:"Feelings can be personal. Think about the person and situation before asking.",over:"Asking this can show you care, especially with a friend — it's about picking the right time, not avoiding it altogether.",under:"Feelings can be private. Someone might not want to say why they're sad, especially in front of others. You could ask “Are you okay?” first."},
+whydid:{t:"Why did you do that?",c:"yellow",msg:"This can be okay sometimes, but it may feel challenging or personal depending on what happened.",over:"This can be a normal, curious question — it depends on the tone and situation, not something to never ask.",under:"Depending on your voice and face, this can sound like you're telling someone off. Think about how you say it and whether it's the right time."},
+livewith:{t:"Who do you live with?",c:"yellow",msg:"Who someone lives with is family and home information, which can be personal.",over:"This is often shared comfortably with people you know — it's more about who's asking.",under:"Home and family can be private. Some people might not want to explain who they live with. Think about who you're asking."},
+cost:{t:"How much did that cost?",c:"yellow",msg:"The price of someone’s belongings may feel personal, so pause and think first.",over:"This can come up casually between friends — it depends on the relationship, not something to avoid completely.",under:"Money can be a private topic. Some people feel uncomfortable talking about how much their things cost."},
+work:{t:"What does your mum or dad do for work?",c:"yellow",msg:"Questions about someone’s family can be okay, but they may also be personal.",over:"This is common small talk for many people — it depends on the situation, not something to avoid altogether.",under:"Some people might not want to talk about their family's work. It depends on the person."},
+absent:{t:"Why weren’t you at school yesterday?",c:"yellow",msg:"The reason someone was away may be private, so it depends on the person and situation.",over:"Asking this can show you noticed and care — it depends on how well you know the person.",under:"The reason someone was away might be private, like being sick or a family thing. They can choose whether to tell you."},
+bought:{t:"Is that yours, or did someone buy it for you?",c:"yellow",msg:"Questions about belongings and who bought them can sometimes feel personal.",over:"This can be simple curiosity between friends — it depends on the relationship, not something to avoid completely.",under:"This could make someone feel uncomfortable about their things. It depends on how well you know them."},
+glasses:{t:"Why do you wear glasses?",c:"yellow",msg:"Lots of people don't mind this question, but some might feel shy about it. Asking kindly, at the right time, makes a big difference.",over:"Glasses are really common and most people don't mind talking about them — so it's “it depends”, not “never”. Being curious in a kind way is different from saying something unkind about how someone looks.",under:"Some people feel shy about how they look, even about glasses. It's okay to ask kindly, but think about the person and who else is around first."},
+test:{t:"What did you get on your test?",c:"yellow",msg:"Some people are happy to share their marks, but others feel embarrassed. It's okay if they don't want to tell you.",over:"Lots of friends share their test results — it depends on the person. Just be okay if they say no.",under:"Not everyone wants to share their marks, especially if they didn't do as well as they hoped. Think first."},
+party:{t:"Are you going to Sam’s birthday party?",c:"yellow",msg:"If the person wasn't invited, this could make them feel left out. Think about the person and situation first.",over:"This is fine to ask someone you know is going — it depends on the situation, not something to never ask.",under:"If they weren't invited, this question could make them feel sad or left out. That's why it's “think first”."},
+// ---------- RED ----------
+weigh:{t:"How much do you weigh?",c:"red",msg:"Someone’s weight is usually private information and does not usually need to be asked.",under:"Someone's weight is about their body, and that's private. This one isn't “it depends” — it's usually better kept as a thought.",instead:"Instead, you could ask: “What sport do you like?”"},
+fatskinny:{t:"Why are you so fat or skinny?",c:"red",msg:"Comments about someone’s body or weight can make them uncomfortable and are usually better left unsaid.",under:"This is a comment about someone's body. It can really hurt someone's feelings, even if you're just curious. Keep it as a thought.",instead:"Instead, you could ask: “What do you like doing at break time?”"},
+old:{t:"Why do you look so old?",c:"red",msg:"Comments about whether someone looks old or young can make them uncomfortable.",under:"Saying someone looks old can hurt their feelings. Think: how might their face look if you said this?",instead:"Instead, you could ask: “What did you do on the weekend?”"},
+face:{t:"What’s wrong with your face?",c:"red",msg:"This focuses on someone’s appearance in a way that may hurt or embarrass them.",under:"This could make someone feel embarrassed or upset about how they look. Keep it as a thought.",instead:"If they look hurt, you could ask: “Are you okay?”"},
+body:{t:"Why does your body look like that?",c:"red",msg:"Questions about someone’s body are usually personal and can make the person uncomfortable.",under:"Questions about someone's body can make them feel embarrassed. This one is red, not “it depends”.",instead:"Instead, you could ask: “Do you want to play?”"},
+scar:{t:"Why do you have that scar?",c:"red",msg:"A scar may have a private story behind it, so it is usually better not to ask in everyday conversation.",under:"Even if you're curious, a scar can come from something sad or scary. It's their story to share only if they want to — so keep it as a thought.",instead:"Instead: say nothing about it. If they want to tell you, they will."},
+teeth:{t:"Why are your teeth like that?",c:"red",msg:"Comments about someone’s appearance can make them feel uncomfortable or embarrassed.",under:"Talking about someone's teeth or how they look can make them embarrassed. Keep it as a thought.",instead:"Instead, you could ask: “What’s your favourite food?”"},
+familymoney:{t:"How much money does your family have?",c:"red",msg:"A family’s finances are usually private information.",under:"How much money a family has is private, even with friends. This one is red.",instead:"Instead, you could ask: “What does your family like to do on weekends?”"},
+earn:{t:"How much money do your parents earn?",c:"red",msg:"How much money someone earns is usually private information.",under:"How much money people earn is private, even for good friends. This one is red, not yellow.",instead:"Instead, you could ask: “What does your mum or dad do for work?” — that one's yellow, so think first!"},
+weird:{t:"Why do you look so weird or different?",c:"red",msg:"Calling someone weird or different because of their appearance can be hurtful and is usually better left unsaid.",under:"Calling someone weird or different can make them feel left out and upset. Keep it as a thought.",instead:"Instead, you could say: “Do you want to play with me?”"},
+creepy:{t:"You’re creepy!",c:"red",msg:"Calling someone creepy can make them feel upset, scared or left out — even if you meant it as a joke.",under:"Even if it feels funny to say, being called creepy can really hurt. This is red — keep it as a thought.",instead:"Instead, you could say: “Do you want to play with me?”"},
+monster:{t:"You look like a monster!",c:"red",msg:"Calling someone a monster can hurt their feelings, even as a joke. Jokes are only funny when everyone is laughing.",under:"Even as a joke, this can make someone feel upset. Think: how would their face look if you said this?",instead:"If you want a pretend game, you could ask: “Do you want to play monsters with me?”"},
+scared:{t:"Ha ha, I scared you!",c:"red",msg:"Laughing when someone gets a fright can make them feel embarrassed or upset. If their face looks scared or upset, it isn't a fun joke for them.",under:"Getting a fright doesn't feel funny to the person who got scared. Look at their face — if they look upset, the joke has gone wrong.",instead:"Instead, you could say: “Sorry, are you okay?”"},
+crying:{t:"Why are you crying like a baby?",c:"red",msg:"This can make someone feel embarrassed when they're already upset.",under:"Calling someone a baby when they're upset can make them feel even worse. Asking why someone is sad is yellow — but adding “like a baby” makes it red.",instead:"Instead, you could ask: “Are you okay?”"},
+wrongwithyou:{t:"What’s wrong with you?",c:"red",msg:"This can sound mean and make someone feel like something is wrong with them.",under:"Even if you're wondering why someone is acting a certain way, this can sound mean. Keep it as a thought.",instead:"Instead, you could ask: “Are you okay?” or “Do you need help?”"}
+};
+const SETS={
+1:{name:"Level 1 – Warm-up (original 30 items: 10 green, 10 yellow, 10 red)",short:"Level 1",keys:["game","food","drawing","weekend","playing","wantplay","animal","tv","breaktime","subject","age","live","siblings","sad","whydid","livewith","cost","work","absent","bought","weigh","fatskinny","old","face","body","scar","teeth","familymoney","earn","weird"]},
+2:{name:"Level 2 – Tricky questions (30 items: 6 green, 12 yellow, 12 red)",short:"Level 2",keys:["game","wantplay","weekend","drawing","okay","join","age","live","siblings","sad","whydid","livewith","cost","work","absent","glasses","test","party","creepy","monster","scared","crying","wrongwithyou","weigh","fatskinny","face","body","scar","earn","weird"]}
+};
+const SEV={green:0,yellow:1,red:2}, COLS=["green","yellow","red"];
+const $=id=>document.getElementById(id), buttons=[...document.querySelectorAll(".choice")];
+let level=2,Q=[],deck=[],i=0,score=0,done=false,inGame=false,attempted=false,soundOn=true,audio=null;
+let mode="main",missedIds=new Set(),firstPick=new Map(),reviewPick=new Map(),overCount=0,underCount=0;
+function shuffle(a){a=[...a];for(let x=a.length-1;x>0;x--){let j=Math.floor(Math.random()*(x+1));[a[x],a[j]]=[a[j],a[x]]}return a}
+function pct(n,d){return d?(Math.round(n/d*1000)/10)+"%":"–"}
+function cap(s){return s[0].toUpperCase()+s.slice(1)}
+function showIntro(){
+  inGame=false;
+  $("intro").style.display="";$("game").style.display="none";$("finish").classList.remove("show");
+  $("progressText").textContent="Choose a level";$("percent").textContent="";$("bar").style.width="0%";$("stars").textContent=0;
+}
+function begin(lv){level=lv;Q=SETS[lv].keys.map((k,idx)=>({...B[k],id:idx}));start()}
+function start(){
+  deck=shuffle(Q);i=0;score=0;mode="main";missedIds=new Set();firstPick=new Map();reviewPick=new Map();overCount=0;underCount=0;
+  $("stars").textContent=0;$("intro").style.display="none";$("game").style.display="";$("finish").classList.remove("show");
+  $("reviewBanner").classList.remove("show");
+  inGame=true;render();
+}
+function render(){
+  done=false;attempted=false;
+  const q=deck[i];
+  $("question").textContent="“"+q.t+"”";
+  $("feedback").className="feedback";
+  $("feedback").innerHTML="<strong>Choose a colour.</strong><span>Think about the person, the situation, and whether the question might feel personal.</span>";
+  $("next").hidden=true;
+  buttons.forEach(b=>{b.disabled=false;b.classList.remove("locked","correct","wrong")});
+  const label=SETS[level].short+" · "+(mode==="review"?`Review ${i+1} of ${deck.length}`:`Question ${i+1} of ${deck.length}`);
+  const p=Math.round(i/deck.length*100);
+  $("progressText").textContent=label;$("percent").textContent=p+"%";$("bar").style.width=p+"%";
+}
+function ctx(){if(!soundOn)return null;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();return audio}catch(e){return null}}
+function tone(f,t,d,type="sine",g=.07){let c=ctx();if(!c)return;let o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(.0001,c.currentTime+t);v.gain.exponentialRampToValueAtTime(g,c.currentTime+t+.02);v.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+d);o.connect(v);v.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+d+.03)}
+function goodSound(){tone(523,0,.16);tone(659,.12,.18);tone(784,.25,.25)}
+function badSound(){tone(220,0,.16,"triangle",.05);tone(180,.13,.2,"triangle",.045)}
+function niceTrySound(){tone(392,0,.14,"sine",.05);tone(440,.1,.16,"sine",.05)}
+function finalSound(){[523,659,784,1047].forEach((f,k)=>tone(f,k*.13,.28))}
+function pick(a,b){
+  if(!inGame||done)return;
+  const q=deck[i], pickedSev=SEV[a], correctSev=SEV[q.c];
+  if(!attempted){
+    attempted=true;
+    (mode==="main"?firstPick:reviewPick).set(q.id,a);
+    if(a!==q.c&&mode==="main"){missedIds.add(q.id);if(pickedSev>correctSev)overCount++;else underCount++}
+  }
+  const fb=$("feedback");
+  if(a===q.c){
+    done=true;score++;$("stars").textContent=score;
+    b.classList.add("correct");
+    buttons.forEach(x=>{x.disabled=true;if(x!==b)x.classList.add("locked")});
+    fb.className="feedback good";
+    fb.innerHTML="<strong>⭐ You got it!</strong><span>"+q.msg+"</span>"+(q.instead?"<span class='instead'>💡 "+q.instead+"</span>":"");
+    goodSound();confetti(70);
+    $("next").textContent=i===deck.length-1?"See my results →":"Next question →";
+    $("next").hidden=false;$("next").focus({preventScroll:true});
+  } else {
+    b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");
+    if(pickedSev>correctSev&&q.over){
+      fb.className="feedback over";
+      fb.innerHTML="<strong>Close — this one's more okay than you think!</strong><span>"+q.over+"</span>";
+      niceTrySound();
+    } else if(pickedSev<correctSev&&q.under){
+      fb.className="feedback try";
+      const head=q.c==="red"?"Have another think — this one could hurt someone's feelings.":"Have another think — this one can be more personal than it looks.";
+      fb.innerHTML="<strong>"+head+"</strong><span>"+q.under+"</span>";
+      niceTrySound();
+    } else {
+      fb.className="feedback try";
+      fb.innerHTML="<strong>Try again.</strong><span>Is it usually comfortable, could it be personal, or is it usually better kept as a thought?</span>";
+      badSound();
+    }
+  }
+}
+function next(){
+  if(!done)return;
+  if(i<deck.length-1){i++;render();return}
+  if(mode==="main"&&missedIds.size>0)startReview(); else finish();
+}
+function startReview(){
+  mode="review";deck=shuffle(Q.filter(q=>missedIds.has(q.id)));i=0;
+  $("reviewBanner").classList.add("show");render();
+}
+function tallies(){
+  const t={green:[0,0],yellow:[0,0],red:[0,0]};
+  Q.forEach(q=>{t[q.c][1]++;if(firstPick.get(q.id)===q.c)t[q.c][0]++});
+  return t;
+}
+function insightMessage(){
+  if(overCount===0&&underCount===0)return "<b>Perfect run!</b> You told green, yellow, and red apart every time — nice work.";
+  if(overCount>underCount)return "<b>Focus area:</b> A few times, questions that were actually green or yellow got marked more serious than they needed to be. Remember — green is usually fine to ask anyone, and yellow means <i>it depends on the person and situation</i>, not <i>never ask</i>.";
+  if(underCount>overCount)return "<b>Focus area:</b> A few questions were more personal or hurtful than they seemed at first. Before deciding, stop and think: <i>How might their face look if I said this?</i>";
+  return "<b>Focus area:</b> Keep practising telling apart questions that are usually fine, questions that depend on the situation, and questions that are better left as a thought.";
+}
+function summaryText(t){
+  const N=Q.length, correct=Q.filter(q=>firstPick.get(q.id)===q.c).length, L=[];
+  L.push("Question Checker Challenge – "+SETS[level].name);
+  L.push("Date: "+new Date().toLocaleDateString("en-AU"));
+  L.push("");
+  L.push(`First attempt: ${correct}/${N} correct (${pct(correct,N)})`);
+  L.push(COLS.map(c=>`${cap(c)}: ${t[c][0]}/${t[c][1]} (${pct(t[c][0],t[c][1])})`).join(" | "));
+  L.push("");
+  const errs=[];
+  for(const c of COLS)for(const p of COLS){
+    if(c===p)continue;
+    const n=Q.filter(q=>q.c===c&&firstPick.get(q.id)===p).length;
+    if(n)errs.push(`• Categorising a ${c} question as ${p}: ${n}/${N} (${pct(n,N)})`);
+  }
+  const over=Q.filter(q=>firstPick.has(q.id)&&SEV[firstPick.get(q.id)]>SEV[q.c]).length;
+  const under=Q.filter(q=>firstPick.has(q.id)&&SEV[firstPick.get(q.id)]<SEV[q.c]).length;
+  if(errs.length){
+    L.push("Errors:");L.push(...errs);
+    L.push(`Over-rating (rated more serious): ${over} | Under-rating (rated less serious): ${under}`);
+    L.push("");L.push("Items missed on first attempt:");
+    Q.filter(q=>firstPick.get(q.id)!==q.c).forEach(q=>L.push(`• "${q.t}" – ${q.c}, selected ${firstPick.get(q.id)}`));
+  } else L.push("Errors: nil");
+  if(reviewPick.size){
+    const rc=[...reviewPick].filter(([id,a])=>Q[id].c===a).length;
+    L.push("");L.push(`Review round (missed items re-presented): ${rc}/${reviewPick.size} correct on first attempt (${pct(rc,reviewPick.size)})`);
+  }
+  return L.join("\n");
+}
+function finish(){
+  inGame=false;
+  $("game").style.display="none";$("finish").classList.add("show");
+  $("finalStars").textContent=score;
+  $("progressText").textContent=SETS[level].short+" · Complete";$("percent").textContent="100%";$("bar").style.width="100%";
+  const t=tallies();
+  $("breakdown").innerHTML=`<div class="g">🟢 ${t.green[0]}/${t.green[1]}<span>green</span></div><div class="y">🟡 ${t.yellow[0]}/${t.yellow[1]}<span>yellow</span></div><div class="r">🔴 ${t.red[0]}/${t.red[1]}<span>red</span></div>`;
+  $("insight").innerHTML=insightMessage();$("insight").classList.add("show");
+  $("clinText").value=summaryText(t);
+  finalSound();confetti(220);
+}
+document.querySelectorAll(".levelBtn").forEach(b=>b.addEventListener("click",()=>begin(+b.dataset.level)));
+buttons.forEach(b=>b.addEventListener("click",()=>pick(b.dataset.a,b)));
+$("next").addEventListener("click",next);
+$("restart").addEventListener("click",start);
+$("changeLevel").addEventListener("click",showIntro);
+$("copy").addEventListener("click",async()=>{const ta=$("clinText");try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand("copy")}$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy summary",1500)});
+$("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊":"🔇";$("sound").setAttribute("aria-pressed",soundOn);if(soundOn)tone(660,0,.1,"sine",.04)});
+document.getElementById("app").addEventListener("keydown",e=>{
+  if(!inGame||e.target.tagName==="TEXTAREA")return;
+  if(done&&(e.key==="Enter"||e.key===" ")){e.preventDefault();next();return}
+  const m={g:"green",y:"yellow",r:"red"}[e.key.toLowerCase()];
+  if(m&&!done){const b=buttons.find(x=>x.dataset.a===m);if(b){e.preventDefault();pick(m,b)}}
+});
+const canvas=$("confetti"),c=canvas.getContext("2d");let pcs=[],raf=null,reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function size(){let d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";c.setTransform(d,0,0,d,0,0)}size();addEventListener("resize",size);
+function confetti(n){if(reduced)return;let cols=["#2f9e44","#f2c328","#d93b32","#2766ad","#8c62c6","#ff8c42"],ox=innerWidth/2,oy=Math.min(innerHeight*.38,350);for(let z=0;z<n;z++)pcs.push({x:ox+(Math.random()-.5)*100,y:oy,vx:(Math.random()-.5)*10,vy:-4-Math.random()*8,g:.2+Math.random()*.1,w:6+Math.random()*7,h:5+Math.random()*8,r:Math.random()*6.28,vr:(Math.random()-.5)*.25,col:cols[Math.floor(Math.random()*cols.length)],life:0,max:80+Math.random()*45});if(!raf)anim()}
+function anim(){c.clearRect(0,0,innerWidth,innerHeight);pcs=pcs.filter(p=>p.life<p.max&&p.y<innerHeight+30);for(let p of pcs){p.life++;p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.vx*=.992;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.col;c.fillRect(-p.w/2,-p.h/2,p.w,p.h);c.restore()}if(pcs.length)raf=requestAnimationFrame(anim);else{raf=null;c.clearRect(0,0,innerWidth,innerHeight)}}
+showIntro();
+})();
+</script>
+</body>
+</html>
